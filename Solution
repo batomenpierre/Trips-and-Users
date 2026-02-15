@@ -1,0 +1,21 @@
+import pandas as pd
+
+def trips_and_users(trips: pd.DataFrame, users: pd.DataFrame) -> pd.DataFrame:
+    i=0
+    Y=users[users.banned == "Yes"]
+    U={}
+    U["Day"]=[]
+    U["Cancellation Rate"]=[]
+    if len(Y)>0:
+        Y.index=np.arange(0,len(Y))
+        for j in range(0,len(Y)):
+            trips=trips[trips.client_id != Y.loc[j,"users_id"]]
+            trips=trips[trips.driver_id != Y.loc[j,"users_id"]]
+        trips.index=np.arange(0,len(trips))
+    while i<len(trips):
+        C=trips[trips.request_at==trips.loc[i,"request_at"]]
+        e=(((C.status=="cancelled_by_driver").sum()+(C.status=="cancelled_by_client").sum())/len(C))
+        U["Day"].append(trips.loc[i,"request_at"])
+        U["Cancellation Rate"].append(round(e,2))
+        i=i+len(C)
+    return pd.DataFrame(U)
